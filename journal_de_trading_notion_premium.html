@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal des Trades Exness - Notion Style Premium</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js pour l'analyse visuelle -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #191919;
+            color: #E3E3E3;
+        }
+        /* Style des barres de défilement style Notion */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #191919;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #373737;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a4a4a;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- BANNIÈRE NOTION STYLE (DO SOMETHING GREAT) -->
+    <div id="notion-banner" class="relative h-64 w-full bg-cover bg-center overflow-hidden" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=1500&q=80');">
+        <!-- Overlay texte style néon -->
+        <div class="absolute inset-0 flex items-center justify-center">
+            <h1 id="banner-text" class="text-white text-5xl md:text-7xl font-extrabold tracking-widest opacity-80 select-none text-center px-4" style="text-shadow: 0 0 10px rgba(255,255,255,0.6), 0 0 20px rgba(255,255,255,0.4);">
+                DO SOMETHING GREAT
+            </h1>
+        </div>
+        <div class="absolute top-4 right-4 flex gap-2">
+            <button onclick="ouvrirModalBanniere()" class="bg-black/60 hover:bg-black/80 text-xs text-gray-300 px-3 py-1.5 rounded-lg border border-zinc-700 transition flex items-center gap-1">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i> Modifier la couverture
+            </button>
+        </div>
+    </div>
+
+    <!-- AVATAR DU COMPTE ET TITRE PRINCIPAL -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 -mt-16 relative z-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#2C2C2C]">
+            <div class="flex items-end gap-5">
+                <!-- Avatar cliquable pour changement d'image -->
+                <div onclick="declencherUploadAvatar()" class="group relative w-28 h-28 rounded-2xl bg-[#202020] border-4 border-[#191919] shadow-2xl flex items-center justify-center overflow-hidden cursor-pointer hover:border-zinc-500 transition duration-300">
+                    <div id="avatar-container" class="w-full h-full flex items-center justify-center">
+                        <!-- SVG de montre par défaut -->
+                        <svg id="default-avatar-svg" viewBox="0 0 100 100" class="w-full h-full p-2 text-emerald-500">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="6,2" class="opacity-30"/>
+                            <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="3" />
+                            <line x1="50" y1="50" x2="50" y2="28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="50" y1="50" x2="72" y2="50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="50" cy="50" r="4" fill="#191919" stroke="currentColor" stroke-width="2"/>
+                            <path d="M50 15 L50 20 M50 85 L50 80 M15 50 L20 50 M85 50 L80 50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <img id="custom-avatar-img" class="w-full h-full object-cover hidden" alt="Avatar personnalisé">
+                    </div>
+                    <!-- Overlay de survol pour téléversement -->
+                    <div class="absolute inset-0 bg-black/70 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 text-center p-2">
+                        <i data-lucide="camera" class="w-5 h-5 text-white mb-1"></i>
+                        <span class="text-[9px] text-gray-200">Changer l'icône</span>
+                    </div>
+                    <input type="file" id="input-avatar-file" accept="image/*" class="hidden" onchange="chargerAvatarLocal(event)">
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-gray-400 mb-1">
+                        <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> Privé</span>
+                        <span>•</span>
+                        <span>Sauvegardé en temps réel (Local)</span>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight flex items-center gap-3">
+                        TRADES COMPTES ET ANALYSES <span class="text-xs bg-[#2A2A2A] text-emerald-400 font-mono px-2 py-1 rounded">V2.5 (Éditable)</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- CONTROLEUR DE COMPTE ET BOUTON AJOUTER -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="bg-[#202020] rounded-lg p-1 border border-[#2F2F2F] flex">
+                    <button id="btn-compte-reel" onclick="selectCompte('REEL')" class="px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 bg-amber-600/20 text-amber-400 border border-amber-500/30">
+                        🔴 COMPTE REEL
+                    </button>
+                    <button id="btn-compte-demo" onclick="selectCompte('DEMO')" class="px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 text-gray-400 hover:text-white">
+                        🧪 TRADES DEMO
+                    </button>
+                </div>
+                <button onclick="ouvrirModalConfiguration()" class="bg-[#2a2a2a] hover:bg-[#353535] text-gray-300 text-xs font-semibold px-3 py-2 rounded-lg border border-[#3e3e3e] flex items-center gap-1.5 transition-all">
+                    <i data-lucide="settings" class="w-4 h-4"></i> Configurer Options
+                </button>
+                <button onclick="ouvrirModalAjout()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-lg flex items-center gap-1.5 transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nouveau Trade
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= SECTION 1: COMPTE DE BROKER ================= -->
+        <div class="mt-8">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-200 flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-5 h-5 text-amber-500"></i> Compte de Broker
+                </h2>
+                <div class="flex gap-2 text-xs text-gray-400">
+                    <button onclick="ouvrirModalBroker()" class="hover:text-white px-3 py-1 bg-[#202020] rounded border border-[#2F2F2F] flex items-center gap-1 transition">
+                        <i data-lucide="edit-2" class="w-3 h-3 text-amber-500"></i> Modifier Paramètres du Compte
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARDS DE METRIQUES DU COMPTE DE BROKER -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+                <!-- Type de Broker -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Type de Broker</div>
+                    <div id="metric-broker" class="text-sm font-semibold text-white flex items-center gap-1 truncate">
+                        <i data-lucide="server" class="w-3.5 h-3.5 text-blue-400"></i>
+                        EXNESS BmsFinancial
+                    </div>
+                </div>
+                <!-- Type de Compte -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Type de Com...</div>
+                    <div>
+                        <span id="metric-type-label" class="bg-amber-600/20 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/20">REEL</span>
+                    </div>
+                </div>
+                <!-- Capital Initial -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Capital Initial</div>
+                    <div class="text-sm font-bold text-white flex items-center justify-between">
+                        <span id="metric-capital-initial">1 000,00 $US</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                    </div>
+                </div>
+                <!-- Total PnL -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Total PnL</div>
+                    <div class="text-sm font-bold flex items-center justify-between" id="metric-pnl-container">
+                        <span id="metric-total-pnl" class="text-red-400">-12,32 $US</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-gray-500" id="metric-pnl-indicator"></span>
+                    </div>
+                </div>
+                <!-- Capital Actuel -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Capital Actuel</div>
+                    <div class="text-sm font-bold text-white flex items-center justify-between">
+                        <span id="metric-capital-actuel">987,68 $US</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    </div>
+                </div>
+                <!-- Pourcentage -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Pourcentage</div>
+                    <div class="text-sm font-bold flex items-center justify-between" id="metric-pourcentage-container">
+                        <span id="metric-percentage" class="text-red-400">-1,23 %</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500/50"></span>
+                    </div>
+                </div>
+                <!-- Objectif (But) -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">But / Objectif</div>
+                    <div class="text-sm font-bold text-white flex items-center justify-between">
+                        <span id="metric-but">1 500,00 $US</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    </div>
+                </div>
+                <!-- Win Rate -->
+                <div class="bg-[#202020] p-3 rounded-lg border border-[#2F2F2F]">
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Win Rate (W/L)</div>
+                    <div class="text-sm font-bold text-white flex items-center justify-between">
+                        <span id="metric-winrate">46,15 %</span>
+                        <div class="flex items-center gap-1 text-[10px] text-gray-400 font-normal">
+                            (<span id="metric-trades-count" class="text-white">13</span> trades)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= JOURNAL DES TRADES EXNESS (ONGLETS) ================= -->
+        <div class="mt-10 bg-[#202020] rounded-xl border border-[#2F2F2F] overflow-hidden">
+            <!-- Header du Journal avec Onglets -->
+            <div class="p-4 bg-[#1E1E1E] border-b border-[#2F2F2F] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🔮</span>
+                    <h3 class="text-base font-bold text-white uppercase tracking-wider">Journal des Trades Exness</h3>
+                </div>
+                
+                <!-- Les 4 Vues de Notion -->
+                <div class="flex flex-wrap gap-1 bg-[#151515] p-1 rounded-lg border border-[#2C2C2C]">
+                    <button onclick="changerOnglet('compte')" id="tab-compte" class="px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-[#252525] text-white border border-[#3E3E3E]">
+                        <i data-lucide="list" class="w-3.5 h-3.5"></i> COMPTE REEL / TABLEAU
+                    </button>
+                    <button onclick="changerOnglet('galerie')" id="tab-galerie" class="px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                        <i data-lucide="grid" class="w-3.5 h-3.5"></i> GALERIE DES TRADES
+                    </button>
+                    <button onclick="changerOnglet('calendrier')" id="tab-calendrier" class="px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i> CALENDRIER 📅
+                    </button>
+                    <button onclick="changerOnglet('analyse')" id="tab-analyse" class="px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                        <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i> CHART DES COMPTES
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 1: TABLEAU (COMPTE REEL) ================= -->
+            <div id="view-compte" class="p-4 overflow-x-auto block">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="text-xs text-gray-400">Affiche tous les trades enregistrés et les statistiques clés</div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="recherche-trade" oninput="filtrerTrades()" placeholder="Rechercher un setup, une paire..." class="bg-[#151515] border border-[#2F2F2F] text-xs text-gray-200 rounded px-3 py-1.5 focus:outline-none focus:border-blue-500 w-56">
+                    </div>
+                </div>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-[#2F2F2F] text-gray-400 uppercase tracking-wider font-semibold bg-[#181818]">
+                            <th class="p-3">Nom / Paire</th>
+                            <th class="p-3">Date d'Ouverture</th>
+                            <th class="p-3">Type d'Ordre</th>
+                            <th class="p-3">Clôture</th>
+                            <th class="p-3 text-right">PnL ($)</th>
+                            <th class="p-3 text-right">Commission</th>
+                            <th class="p-3 text-right">Profil PnL</th>
+                            <th class="p-3">Session</th>
+                            <th class="p-3">Setups</th>
+                            <th class="p-3 text-center">Risk %</th>
+                            <th class="p-3">État</th>
+                            <th class="p-3 text-center">RR Ratio</th>
+                            <th class="p-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liste-trades-tableau" class="divide-y divide-[#282828]">
+                        <!-- Rempli dynamiquement par JS -->
+                    </tbody>
+                    <tfoot class="bg-[#1D1D1D] font-bold text-gray-300">
+                        <tr>
+                            <td colspan="4" class="p-3 text-right">SOMME TOTAL :</td>
+                            <td id="somme-pnl" class="p-3 text-right text-red-400">-12,32 $US</td>
+                            <td id="somme-commission" class="p-3 text-right">0,00 $US</td>
+                            <td id="somme-profil" class="p-3 text-right text-red-400">-12,32 $US</td>
+                            <td colspan="2" class="p-3"></td>
+                            <td id="somme-risk" class="p-3 text-center text-blue-400">103,1 %</td>
+                            <td colspan="3" class="p-3"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- ================= VIEW 2: GALERIE DES TRADES ================= -->
+            <div id="view-galerie" class="p-6 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="liste-trades-galerie">
+                    <!-- Rempli dynamiquement par JS -->
+                </div>
+            </div>
+
+            <!-- ================= VIEW 3: CALENDRIER ================= -->
+            <div id="view-calendrier" class="p-6 hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <h4 class="text-lg font-bold text-white capitalize" id="calendrier-mois-annee">avril 2026</h4>
+                        <span class="text-xs text-gray-400">Vue mensuelle de vos performances</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="changerMois(-1)" class="p-1.5 bg-[#252525] border border-[#2F2F2F] hover:bg-[#303030] rounded text-gray-300">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="allerAujourdhui()" class="px-3 py-1 bg-[#252525] border border-[#2F2F2F] hover:bg-[#303030] rounded text-xs font-semibold text-gray-300">
+                            Aujourd'hui
+                        </button>
+                        <button onclick="changerMois(1)" class="p-1.5 bg-[#252525] border border-[#2F2F2F] hover:bg-[#303030] rounded text-gray-300">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Jours de la semaine -->
+                <div class="grid grid-cols-7 gap-1 text-center font-semibold text-xs text-gray-400 uppercase tracking-wider mb-2">
+                    <div>lun.</div>
+                    <div>mar.</div>
+                    <div>mer.</div>
+                    <div>jeu.</div>
+                    <div>ven.</div>
+                    <div>sam.</div>
+                    <div>dim.</div>
+                </div>
+
+                <!-- Grille du calendrier -->
+                <div class="grid grid-cols-7 gap-1 bg-[#2C2C2C] p-0.5 rounded-lg border border-[#2F2F2F]" id="grille-calendrier" style="min-height: 480px;">
+                    <!-- Rempli par le script JS -->
+                </div>
+            </div>
+
+            <!-- ================= VIEW 4: CHART / ANALYSES ================= -->
+            <div id="view-analyse" class="p-6 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Graphique Évolution du Capital -->
+                    <div class="bg-[#1A1A1A] p-4 rounded-lg border border-[#2F2F2F]">
+                        <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i> Évolution du Portefeuille ($)
+                        </h4>
+                        <div class="h-64 relative">
+                            <canvas id="chartEvolution"></canvas>
+                        </div>
+                    </div>
+                    <!-- Répartition des Setups -->
+                    <div class="bg-[#1A1A1A] p-4 rounded-lg border border-[#2F2F2F]">
+                        <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-purple-400"></i> Performance par Setups (PnL total)
+                        </h4>
+                        <div class="h-64 relative">
+                            <canvas id="chartSetups"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= MODAL AJOUT / EDITION DE TRADE ================= -->
+    <div id="modal-trade" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-[#202020] border border-[#3E3E3E] w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- Modal Header -->
+            <div class="p-4 bg-[#1B1B1B] border-b border-[#2F2F2F] flex justify-between items-center">
+                <h3 class="text-base font-bold text-white flex items-center gap-2" id="modal-titre">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-blue-500"></i> Ajouter un Nouveau Trade
+                </h3>
+                <button onclick="fermerModal()" class="text-gray-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Modal Form -->
+            <form id="form-trade" onsubmit="soumettreTrade(event)" class="p-6 text-xs text-gray-300">
+                <input type="hidden" id="trade-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Paire de devises -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Nom / Paire de devises</label>
+                        <select id="trade-paire" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                            <!-- Rempli dynamiquement -->
+                        </select>
+                    </div>
+                    <!-- Date d'ouverture -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Date & Heure d'Ouverture</label>
+                        <input type="datetime-local" id="trade-date" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <!-- Type d'Ordre -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Type d'Ordre</label>
+                        <select id="trade-ordre" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                            <option value="SELL MARKET">SELL MARKET</option>
+                            <option value="BUY MARKET">BUY MARKET</option>
+                            <option value="RECHARGER">RECHARGER COMPTE</option>
+                        </select>
+                    </div>
+                    <!-- Clôture -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Type de Clôture</label>
+                        <select id="trade-cloture" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                            <option value="MANUEL">MANUEL</option>
+                            <option value="TP">TAKE PROFIT (TP)</option>
+                            <option value="SL">STOP LOSS (SL)</option>
+                            <option value="BE">BREAKEVEN (BE)</option>
+                        </select>
+                    </div>
+                    <!-- PnL (Profit & Loss) -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">PnL ($US)</label>
+                        <input type="number" step="0.01" id="trade-pnl" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <!-- Commission -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Commission ($US)</label>
+                        <input type="number" step="0.01" id="trade-commission" value="0.00" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <!-- Session -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Session</label>
+                        <select id="trade-session" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                            <!-- Rempli dynamiquement -->
+                        </select>
+                    </div>
+                    <!-- Setups -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Setups</label>
+                        <select id="trade-setups" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                            <!-- Rempli dynamiquement -->
+                        </select>
+                    </div>
+                    <!-- Risk % -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Risque Engagé (%)</label>
+                        <input type="number" step="0.1" id="trade-risk" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <!-- RR Ratio -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">Ratio de Reward (R:R)</label>
+                        <input type="number" step="0.1" id="trade-rr" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <!-- État -->
+                    <div>
+                        <label class="block text-gray-400 mb-1 font-semibold">État</label>
+                        <select id="trade-etat" required class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                            <option value="Terminé">Terminé</option>
+                            <option value="Pas commencé">Pas commencé</option>
+                            <option value="En cours">En cours</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- IMPORTATION DE SES PROPRES CAPTURES D'ECRAN -->
+                <div class="mt-4 p-3 bg-[#1B1B1B] rounded border border-[#2F2F2F]">
+                    <span class="block text-gray-400 mb-1.5 font-semibold">Capture d'écran de votre Trade (Graphique)</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                        <div>
+                            <label class="block bg-[#2E2E2E] hover:bg-[#3E3E3E] border border-dashed border-[#5F5F5F] rounded p-2.5 text-center cursor-pointer text-white font-semibold transition">
+                                <i data-lucide="upload" class="w-4 h-4 inline-block mr-1"></i> Charger un fichier image
+                                <input type="file" id="trade-file-upload" accept="image/*" class="hidden" onchange="chargerImageTradeFichier(event)">
+                            </label>
+                            <span class="text-[10px] text-gray-400 mt-1 block">Taille max conseillée : 2 Mo</span>
+                        </div>
+                        <div>
+                            <label class="block text-gray-500 text-[10px] mb-0.5">Ou saisir l'URL directe d'une image</label>
+                            <input type="text" id="trade-img-url" placeholder="https://..." class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    <!-- Zone de prévisualisation de l'image de trade -->
+                    <div id="preview-trade-img-container" class="mt-3 hidden">
+                        <span class="text-[10px] text-gray-400 block mb-1">Aperçu de la capture d'écran :</span>
+                        <div class="relative w-full h-32 rounded bg-cover bg-center border border-[#3e3e3e]" id="preview-trade-img-bg">
+                            <button type="button" onclick="retirerImageTrade()" class="absolute top-1.5 right-1.5 bg-black/80 hover:bg-red-900 rounded p-1 text-red-400 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description / Commentaires -->
+                <div class="mt-4">
+                    <label class="block text-gray-400 mb-1 font-semibold">Commentaires du trade</label>
+                    <textarea id="trade-commentaires" rows="2" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500" placeholder="Ex: Analyse de la liquidité sous le plus bas asiatique..."></textarea>
+                </div>
+
+                <!-- Footer du Formulaire -->
+                <div class="mt-6 flex justify-end gap-2 border-t border-[#2F2F2F] pt-4">
+                    <button type="button" onclick="fermerModal()" class="px-4 py-2 bg-[#2E2E2E] hover:bg-[#3E3E3E] text-white rounded transition">Annuler</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition">Sauvegarder le Trade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL MODIFICATION BANNIERE ================= -->
+    <div id="modal-banniere" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-[#202020] border border-[#3E3E3E] w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+            <div class="p-4 bg-[#1B1B1B] border-b border-[#2F2F2F] flex justify-between items-center">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="image" class="w-5 h-5 text-emerald-500"></i> Modifier la couverture (Bannière)
+                </h3>
+                <button onclick="fermerModalBanniere()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 text-xs text-gray-300 flex flex-col gap-4">
+                <div>
+                    <label class="block text-gray-400 mb-1.5 font-semibold">Charger un fichier image local</label>
+                    <label class="block bg-[#2E2E2E] hover:bg-[#3E3E3E] border border-dashed border-[#5F5F5F] rounded p-4 text-center cursor-pointer text-white font-semibold transition">
+                        <i data-lucide="upload" class="w-4 h-4 inline-block mr-1"></i> Sélectionner une image locale
+                        <input type="file" id="input-banner-file" accept="image/*" class="hidden" onchange="chargerBanniereLocale(event)">
+                    </label>
+                </div>
+                <div class="text-center font-bold text-gray-500">OU</div>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-semibold">Entrer l'URL d'une image en ligne</label>
+                    <input type="text" id="input-banner-url" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500" placeholder="https://images.unsplash.com/...">
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-semibold">Texte de la bannière (Optionnel)</label>
+                    <input type="text" id="input-banner-text" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none focus:border-blue-500" placeholder="DO SOMETHING GREAT">
+                </div>
+                <div class="mt-4 flex justify-end gap-2 border-t border-[#2F2F2F] pt-4">
+                    <button onclick="fermerModalBanniere()" class="px-4 py-2 bg-[#2E2E2E] text-white rounded">Annuler</button>
+                    <button onclick="sauvegarderBanniere()" class="px-4 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-500">Sauvegarder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CONFIGURATION BROKER ================= -->
+    <div id="modal-broker" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-[#202020] border border-[#3E3E3E] w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+            <div class="p-4 bg-[#1B1B1B] border-b border-[#2F2F2F] flex justify-between items-center">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="edit-2" class="w-5 h-5 text-amber-500"></i> Modifier les Paramètres du Compte
+                </h3>
+                <button onclick="fermerModalBroker()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 text-xs text-gray-300 flex flex-col gap-4">
+                <p class="text-gray-400">Modifiez les caractéristiques financières de votre compte actif actuel (<span class="font-bold text-white" id="modal-broker-current-compte"></span>).</p>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-semibold">Nom du Broker</label>
+                    <input type="text" id="input-broker-name" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-semibold">Capital Initial ($US)</label>
+                    <input type="number" step="0.01" id="input-broker-capital" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-1 font-semibold">But / Objectif à atteindre ($US)</label>
+                    <input type="number" step="0.01" id="input-broker-but" class="w-full bg-[#151515] border border-[#2F2F2F] rounded p-2 text-white focus:outline-none">
+                </div>
+                <div class="mt-4 flex justify-end gap-2 border-t border-[#2F2F2F] pt-4">
+                    <button onclick="fermerModalBroker()" class="px-4 py-2 bg-[#2E2E2E] text-white rounded">Annuler</button>
+                    <button onclick="sauvegarderBroker()" class="px-4 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-500">Appliquer les Modifications</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CONFIGURATION GLOBALE OPTIONS (TAGS) ================= -->
+    <div id="modal-config-global" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-[#202020] border border-[#3E3E3E] w-full max-w-lg rounded-xl shadow-2xl overflow-hidden">
+            <div class="p-4 bg-[#1B1B1B] border-b border-[#2F2F2F] flex justify-between items-center">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-blue-500"></i> Configurer vos listes d'options
+                </h3>
+                <button onclick="fermerModalConfiguration()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 text-xs text-gray-300 flex flex-col gap-5">
+                <p class="text-gray-400">Ajoutez ou supprimez les étiquettes personnalisées qui apparaissent dans vos formulaires.</p>
+                
+                <!-- PAIRES DE DEVISES -->
+                <div class="border-b border-[#2f2f2f] pb-4">
+                    <span class="block font-bold text-white mb-2">Paires de devises (Assets)</span>
+                    <div id="list-config-paires" class="flex flex-wrap gap-1.5 mb-2">
+                        <!-- Rempli en JS -->
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="new-paire-input" placeholder="Ajouter (ex: XAUUSD)" class="bg-[#151515] border border-[#2F2F2F] rounded p-1.5 text-white flex-1 focus:outline-none">
+                        <button onclick="ajouterOptionGlobale('paires')" class="bg-blue-600 hover:bg-blue-500 px-3 text-white rounded font-bold">+</button>
+                    </div>
+                </div>
+
+                <!-- SETUPS -->
+                <div class="border-b border-[#2f2f2f] pb-4">
+                    <span class="block font-bold text-white mb-2">Setups de Trading</span>
+                    <div id="list-config-setups" class="flex flex-wrap gap-1.5 mb-2">
+                        <!-- Rempli en JS -->
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="new-setup-input" placeholder="Ajouter (ex: FVG+OB)" class="bg-[#151515] border border-[#2F2F2F] rounded p-1.5 text-white flex-1 focus:outline-none">
+                        <button onclick="ajouterOptionGlobale('setups')" class="bg-blue-600 hover:bg-blue-500 px-3 text-white rounded font-bold">+</button>
+                    </div>
+                </div>
+
+                <!-- SESSIONS -->
+                <div>
+                    <span class="block font-bold text-white mb-2">Sessions</span>
+                    <div id="list-config-sessions" class="flex flex-wrap gap-1.5 mb-2">
+                        <!-- Rempli en JS -->
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="new-session-input" placeholder="Ajouter (ex: ASIA)" class="bg-[#151515] border border-[#2F2F2F] rounded p-1.5 text-white flex-1 focus:outline-none">
+                        <button onclick="ajouterOptionGlobale('sessions')" class="bg-blue-600 hover:bg-blue-500 px-3 text-white rounded font-bold">+</button>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex justify-end gap-2 border-t border-[#2F2F2F] pt-4">
+                    <button onclick="fermerModalConfiguration()" class="px-5 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-500">Terminer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION SYSTEME TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-zinc-800 border border-emerald-500/50 text-white text-xs px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Modification enregistrée !</span>
+    </div>
+
+    <!-- SCRIPTS JS DE GESTION -->
+    <script>
+        // CONFIGURATIONS INITIALES ET DONNEES INITIALES (REEL VS DEMO)
+        let compteActuel = "REEL"; // Par défaut, compte REEL
+        
+        let configComptes = {
+            REEL: {
+                broker: "EXNESS BmsFinancial",
+                capitalInitial: 1000.00,
+                but: 1500.00
+            },
+            DEMO: {
+                broker: "EXNESS DEMO",
+                capitalInitial: 500.00,
+                but: 1000.00
+            }
+        };
+
+        // Listes d'options de choix dynamiques configurables
+        let pairesOptions = ["XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "USDCAD", "RECHARGER", "AUTRE"];
+        let setupsOptions = ["OB+SIBI+OTE", "ASIAN HIGH+CHOCH+SIBI", "BOS BEARISH +PULLBACK", "BB+PULLBACK BEARISH", "OTE+CE", "BB+PULLBACK BEARISH\nOTE+CE", "AUTRE"];
+        let sessionsOptions = ["NEW YORK", "LONDON", "ASIA", "AUTRE"];
+
+        // Données d'exemple calquées précisément sur votre capture d'écran Notion
+        let tradesData = [
+            {
+                id: "1",
+                compte: "REEL",
+                paire: "RECHARGER",
+                date: "2026-06-23T12:00",
+                ordre: "RECHARGER",
+                cloture: "BE",
+                pnl: 18.15,
+                commission: 0.00,
+                session: "AUTRE",
+                setups: "AUTRE",
+                risk: 0,
+                etat: "Pas commencé",
+                rr: 0,
+                image: "",
+                commentaires: "Rechargement de capital."
+            },
+            {
+                id: "2",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-31T16:09",
+                ordre: "SELL MARKET",
+                cloture: "MANUEL",
+                pnl: -4.25,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "OB+SIBI+OTE",
+                risk: 30,
+                etat: "Terminé",
+                rr: 1.6,
+                image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=500&q=80",
+                commentaires: "Trade manuel dans la session de New York après signal OTE."
+            },
+            {
+                id: "3",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-31T16:08",
+                ordre: "SELL MARKET",
+                cloture: "MANUEL",
+                pnl: -7.67,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "ASIAN HIGH+CHOCH+SIBI",
+                risk: 40,
+                etat: "Terminé",
+                rr: 1.5,
+                image: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=500&q=80",
+                commentaires: "Recherche de liquidité au-dessus du plus haut asiatique."
+            },
+            {
+                id: "4",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-31T16:05",
+                ordre: "SELL MARKET",
+                cloture: "MANUEL",
+                pnl: -3.90,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "OB+SIBI+OTE",
+                risk: 8,
+                etat: "Terminé",
+                rr: 1.5,
+                image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=500&q=80",
+                commentaires: "Tentative de vente d'un Order Block sur le GOLD."
+            },
+            {
+                id: "5",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-29T10:00",
+                ordre: "SELL MARKET",
+                cloture: "MANUEL",
+                pnl: -5.55,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "ASIAN HIGH+CHOCH+SIBI",
+                risk: 10,
+                etat: "Terminé",
+                rr: 4.0,
+                image: "",
+                commentaires: "Vente risquée."
+            },
+            {
+                id: "6",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-25T14:30",
+                ordre: "BUY MARKET",
+                cloture: "MANUEL",
+                pnl: 1.15,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "BOS BEARISH +PULLBACK",
+                risk: 4,
+                etat: "Terminé",
+                rr: 1.4,
+                image: "",
+                commentaires: "Petit gain sur pullback"
+            },
+            {
+                id: "7",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-20T11:15",
+                ordre: "BUY MARKET",
+                cloture: "TP",
+                pnl: 0.25,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "BB+PULLBACK BEARISH",
+                risk: 1,
+                etat: "Terminé",
+                rr: 1.3,
+                image: "",
+                commentaires: "Atteinte du TP partiel."
+            },
+            {
+                id: "8",
+                compte: "REEL",
+                paire: "XAUUSD",
+                date: "2026-03-18T09:00",
+                ordre: "SELL MARKET",
+                cloture: "BE",
+                pnl: -0.05,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "BB+PULLBACK BEARISH\nOTE+CE",
+                risk: 2,
+                etat: "Terminé",
+                rr: 1.3,
+                image: "",
+                commentaires: "Sortie rapide à Breakeven."
+            },
+
+            // Compte Démo - Trades d'exemple
+            {
+                id: "demo-1",
+                compte: "DEMO",
+                paire: "XAUUSD",
+                date: "2026-03-31T15:00",
+                ordre: "BUY MARKET",
+                cloture: "TP",
+                pnl: 10.38,
+                commission: 0.00,
+                session: "NEW YORK",
+                setups: "OB+SIBI+OTE",
+                risk: 2,
+                etat: "Terminé",
+                rr: 2.0,
+                image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=500&q=80",
+                commentaires: "Superbe trade sur compte DEMO, ratio respecté."
+            }
+        ];
+
+        // Stockage d'images persistantes
+        let customBanner = { url: "", text: "DO SOMETHING GREAT" };
+        let customAvatar = "";
+
+        // Variable globale temporaire pour le chargement d'image d'un trade
+        let tradeImageChargeeBase64 = "";
+
+        // GESTION DU CALENDRIER (Mois de départ : Avril 2026)
+        let dateCalendrierActuelle = new Date(2026, 3, 1); // Avril 2026
+
+        // Initialisation globale
+        window.addEventListener('load', () => {
+            chargerDonneesDepuisStockage();
+            initialiserFormulaireOptions();
+            lucide.createIcons();
+            calculerEtAfficherTout();
+            initialiserGraphiques();
+        });
+
+        // ---------------- SAUVEGARDE ET RESTAURATION LOCALSTORAGE ----------------
+        function sauvegarderDonneesDansStockage() {
+            localStorage.setItem("notion_trades_data", JSON.stringify(tradesData));
+            localStorage.setItem("notion_config_comptes", JSON.stringify(configComptes));
+            localStorage.setItem("notion_paires_options", JSON.stringify(pairesOptions));
+            localStorage.setItem("notion_setups_options", JSON.stringify(setupsOptions));
+            localStorage.setItem("notion_sessions_options", JSON.stringify(sessionsOptions));
+            localStorage.setItem("notion_custom_banner", JSON.stringify(customBanner));
+            localStorage.setItem("notion_custom_avatar", customAvatar);
+        }
+
+        function chargerDonneesDepuisStockage() {
+            if (localStorage.getItem("notion_trades_data")) {
+                tradesData = JSON.parse(localStorage.getItem("notion_trades_data"));
+            }
+            if (localStorage.getItem("notion_config_comptes")) {
+                configComptes = JSON.parse(localStorage.getItem("notion_config_comptes"));
+            }
+            if (localStorage.getItem("notion_paires_options")) {
+                pairesOptions = JSON.parse(localStorage.getItem("notion_paires_options"));
+            }
+            if (localStorage.getItem("notion_setups_options")) {
+                setupsOptions = JSON.parse(localStorage.getItem("notion_setups_options"));
+            }
+            if (localStorage.getItem("notion_sessions_options")) {
+                sessionsOptions = JSON.parse(localStorage.getItem("notion_sessions_options"));
+            }
+            if (localStorage.getItem("notion_custom_banner")) {
+                customBanner = JSON.parse(localStorage.getItem("notion_custom_banner"));
+                appliquerBanniereStyle();
+            }
+            if (localStorage.getItem("notion_custom_avatar")) {
+                customAvatar = localStorage.getItem("notion_custom_avatar");
+                appliquerAvatarStyle();
+            }
+        }
+
+        // ---------------- INITIALISATION DES LISTES DE REGLAGES DANS FORMULAIRE ----------------
+        function initialiserFormulaireOptions() {
+            let selectPaire = document.getElementById("trade-paire");
+            let selectSetups = document.getElementById("trade-setups");
+            let selectSession = document.getElementById("trade-session");
+
+            selectPaire.innerHTML = pairesOptions.map(p => `<option value="${p}">${p}</option>`).join('');
+            selectSetups.innerHTML = setupsOptions.map(s => `<option value="${s.replace(/\n/g, ' ')}">${s.replace(/\n/g, ' & ')}</option>`).join('');
+            selectSession.innerHTML = sessionsOptions.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        // ---------------- FONCTIONS DE CALCUL DES STATISTIQUES ----------------
+        function calculerEtAfficherTout() {
+            let tradesFiltres = tradesData.filter(t => t.compte === compteActuel);
+            let config = configComptes[compteActuel];
+
+            // Calculs
+            let totalPnl = 0;
+            let totalCommission = 0;
+            let totalRisk = 0;
+            let winTrades = 0;
+            let totalTradesValides = 0;
+
+            tradesFiltres.forEach(t => {
+                totalPnl += t.pnl;
+                totalCommission += t.commission;
+                totalRisk += t.risk;
+                
+                // Ne pas comptabiliser les rechargements pour le taux de victoire
+                if (t.ordre !== "RECHARGER") {
+                    totalTradesValides++;
+                    if (t.pnl > 0) winTrades++;
+                }
+            });
+
+            let profilPnl = totalPnl - totalCommission;
+            let capitalActuel = config.capitalInitial + profilPnl;
+            let winRate = totalTradesValides > 0 ? (winTrades / totalTradesValides) * 100 : 0;
+            let pourcentageGain = (profilPnl / config.capitalInitial) * 100;
+
+            // Mettre à jour la section Broker supérieure
+            document.getElementById("metric-broker").innerHTML = `<i data-lucide="server" class="w-3.5 h-3.5 text-blue-400"></i> ${config.broker}`;
+            
+            let labelType = document.getElementById("metric-type-label");
+            if (compteActuel === "REEL") {
+                labelType.className = "bg-amber-600/20 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/20";
+                labelType.innerText = "REEL";
+            } else {
+                labelType.className = "bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-500/20";
+                labelType.innerText = "DEMO";
+            }
+
+            document.getElementById("metric-capital-initial").innerText = `${config.capitalInitial.toFixed(2).replace('.', ',')} $US`;
+            
+            // Formatage du PnL global
+            let pnlTotalEl = document.getElementById("metric-total-pnl");
+            let pnlTotalContainer = document.getElementById("metric-pnl-container");
+            pnlTotalEl.innerText = `${profilPnl >= 0 ? '+' : ''}${profilPnl.toFixed(2).replace('.', ',')} $US`;
+            if (profilPnl >= 0) {
+                pnlTotalEl.className = "text-emerald-400";
+                pnlTotalContainer.className = "text-sm font-bold flex items-center justify-between";
+                document.getElementById("metric-pnl-indicator").className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+            } else {
+                pnlTotalEl.className = "text-red-400";
+                pnlTotalContainer.className = "text-sm font-bold flex items-center justify-between";
+                document.getElementById("metric-pnl-indicator").className = "w-2.5 h-2.5 rounded-full bg-red-500/50";
+            }
+
+            document.getElementById("metric-capital-actuel").innerText = `${capitalActuel.toFixed(2).replace('.', ',')} $US`;
+            
+            // Pourcentage global
+            let pctEl = document.getElementById("metric-percentage");
+            pctEl.innerText = `${pourcentageGain >= 0 ? '+' : ''}${pourcentageGain.toFixed(2).replace('.', ',')} %`;
+            pctEl.className = pourcentageGain >= 0 ? "text-emerald-400" : "text-red-400";
+
+            document.getElementById("metric-but").innerText = `${config.but.toFixed(2).replace('.', ',')} $US`;
+            document.getElementById("metric-winrate").innerText = `${winRate.toFixed(2).replace('.', ',')} %`;
+            document.getElementById("metric-trades-count").innerText = totalTradesValides;
+
+            // Totaux réels en pied de Tableau (Footer)
+            document.getElementById("somme-pnl").innerText = `${totalPnl >= 0 ? 'SOMME ' : 'SOMME '}${totalPnl.toFixed(2).replace('.', ',')} $US`;
+            document.getElementById("somme-pnl").className = totalPnl >= 0 ? "p-3 text-right text-emerald-400" : "p-3 text-right text-red-400";
+            
+            document.getElementById("somme-commission").innerText = `SOMME ${totalCommission.toFixed(2).replace('.', ',')} $US`;
+            
+            document.getElementById("somme-profil").innerText = `SOMME ${(totalPnl - totalCommission).toFixed(2).replace('.', ',')} $US`;
+            document.getElementById("somme-profil").className = (totalPnl - totalCommission) >= 0 ? "p-3 text-right text-emerald-400" : "p-3 text-right text-red-400";
+            
+            document.getElementById("somme-risk").innerText = `SOMME ${totalRisk.toFixed(1).replace('.', ',')} %`;
+
+            // Rendu des vues
+            remplirTableau(tradesFiltres);
+            remplirGalerie(tradesFiltres);
+            construireCalendrier();
+            rechargerGraphiques();
+            lucide.createIcons();
+        }
+
+        // Sélection du type de compte (REEL vs DEMO)
+        function selectCompte(type) {
+            compteActuel = type;
+            let btnReel = document.getElementById("btn-compte-reel");
+            let btnDemo = document.getElementById("btn-compte-demo");
+
+            if (type === "REEL") {
+                btnReel.className = "px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 bg-amber-600/20 text-amber-400 border border-amber-500/30";
+                btnDemo.className = "px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 text-gray-400 hover:text-white";
+                document.getElementById("tab-compte").innerHTML = `<i data-lucide="list" class="w-3.5 h-3.5"></i> COMPTE REEL / TABLEAU`;
+            } else {
+                btnDemo.className = "px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 bg-blue-600/20 text-blue-400 border border-blue-500/30";
+                btnReel.className = "px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 text-gray-400 hover:text-white";
+                document.getElementById("tab-compte").innerHTML = `<i data-lucide="list" class="w-3.5 h-3.5"></i> COMPTE DEMO / TABLEAU`;
+            }
+
+            calculerEtAfficherTout();
+            afficherToast(`Compte passé sur ${type}`);
+        }
+
+        // ---------------- GESTION DES ONGLETS DE JOURNAL ----------------
+        function changerOnglet(onglet) {
+            document.getElementById("view-compte").classList.add("hidden");
+            document.getElementById("view-galerie").classList.add("hidden");
+            document.getElementById("view-calendrier").classList.add("hidden");
+            document.getElementById("view-analyse").classList.add("hidden");
+
+            document.querySelectorAll("[id^='tab-']").forEach(btn => {
+                btn.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-gray-400 hover:text-white";
+            });
+
+            document.getElementById(`view-${onglet}`).classList.remove("hidden");
+            document.getElementById(`tab-${onglet}`).className = "px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-[#252525] text-white border border-[#3E3E3E]";
+
+            if(onglet === 'analyse') {
+                rechargerGraphiques();
+            }
+        }
+
+        // ---------------- REMPLIR LA VUE TABLEAU ----------------
+        function remplirTableau(trades) {
+            let container = document.getElementById("liste-trades-tableau");
+            container.innerHTML = "";
+
+            if (trades.length === 0) {
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="13" class="p-8 text-center text-gray-500">Aucun trade enregistré pour ce compte. Cliquez sur "Nouveau Trade" pour en ajouter un.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            trades.forEach(t => {
+                // Clôture
+                let badgeCloture = "";
+                if (t.cloture === "MANUEL") badgeCloture = '<span class="bg-[#2D1B2D] text-[#D870D8] text-[10px] font-semibold px-2 py-0.5 rounded border border-[#6D306D]">MANUEL</span>';
+                else if (t.cloture === "TP") badgeCloture = '<span class="bg-[#1B2D24] text-[#4ADE80] text-[10px] font-semibold px-2 py-0.5 rounded border border-[#225A38]">TP</span>';
+                else if (t.cloture === "SL") badgeCloture = '<span class="bg-[#2D1D1D] text-[#F87171] text-[10px] font-semibold px-2 py-0.5 rounded border border-[#5C2424]">SL</span>';
+                else if (t.cloture === "BE") badgeCloture = '<span class="bg-[#27272A] text-[#A1A1AA] text-[10px] font-semibold px-2 py-0.5 rounded border border-[#4B4B52]">BE</span>';
+
+                // Ordre
+                let typeOrdre = "";
+                if (t.ordre === "SELL MARKET") typeOrdre = '<span class="bg-red-500/10 text-red-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-red-500/20">SELL MARKET</span>';
+                else if (t.ordre === "BUY MARKET") typeOrdre = '<span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-500/20">BUY MARKET</span>';
+                else typeOrdre = '<span class="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-blue-500/20">RECHARGER</span>';
+
+                // Format de date
+                let d = new Date(t.date);
+                let dateFormatee = d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) + " " + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+                // Anneaux de progression (Rings) de couleur calqués sur votre capture d'écran
+                let pnlFormat = t.pnl >= 0 ? `${t.pnl.toFixed(2).replace('.', ',')}` : `${t.pnl.toFixed(2).replace('.', ',')}`;
+                let pnlColor = t.pnl >= 0 ? "text-gray-100 font-normal" : "text-gray-100 font-normal";
+                
+                // Ring pour PnL : bleu pour les gains, transparent/sombre pour les pertes
+                let pnlRingSvg = t.pnl > 0 
+                    ? `<svg class="w-4 h-4 text-blue-500" viewBox="0 0 36 36"><path class="text-zinc-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /><path stroke-dasharray="100, 100" class="text-blue-500" stroke-width="4" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>` 
+                    : `<svg class="w-4 h-4 text-zinc-600" viewBox="0 0 36 36"><path class="text-zinc-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>`;
+
+                // Commission Ring : Sifflé en sombre
+                let commissionRingSvg = `<svg class="w-4 h-4 text-zinc-700" viewBox="0 0 36 36"><path class="text-zinc-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>`;
+
+                // Profil PnL Ring : Cercle vert partiel si positif, sinon sombre
+                let netPnl = t.pnl - t.commission;
+                let profilRingSvg = netPnl > 0 
+                    ? `<svg class="w-4 h-4 text-emerald-500" viewBox="0 0 36 36"><path class="text-zinc-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /><path stroke-dasharray="70, 100" class="text-emerald-500" stroke-width="4" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>` 
+                    : `<svg class="w-4 h-4 text-zinc-600" viewBox="0 0 36 36"><path class="text-zinc-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>`;
+
+                // Gestion du rendu multi-lignes pour les setups
+                let setupBadges = t.setups.split('\n').map(setupItem => {
+                    if (setupItem === "AUTRE" || setupItem === "") return "";
+                    return `<span class="bg-pink-900/40 text-pink-300 px-2 py-0.5 rounded text-[10px] font-semibold border border-pink-700/30 mr-1 mt-0.5 inline-block">${setupItem}</span>`;
+                }).join('');
+
+                // Risk % : Masqué ou à zéro si c'est un rechargement
+                let riskText = t.ordre === "RECHARGER" ? "" : `${t.risk} %`;
+
+                // Badge de Session
+                let sessionBadge = t.session === "AUTRE" ? "" : `<span class="bg-[#1E2D2A] text-[#2ECC71] px-2 py-0.5 rounded text-[10px] font-semibold border border-[#195437]">${t.session}</span>`;
+
+                // Badge d'État
+                let stateBadge = "";
+                if (t.etat === "Terminé") {
+                    stateBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Terminé</span>`;
+                } else {
+                    stateBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700"><span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>Pas commencé</span>`;
+                }
+
+                // Ratio RR
+                let rrMarkup = "";
+                if (t.ordre !== "RECHARGER") {
+                    rrMarkup = `
+                        <div class="flex items-center justify-center gap-1.5">
+                            <span class="font-bold text-gray-200">${t.rr.toFixed(1).replace('.', ',')}</span>
+                            <div class="w-12 bg-zinc-700 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-emerald-500 h-full" style="width: ${Math.min(t.rr * 20, 100)}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let tr = document.createElement("tr");
+                tr.className = "hover:bg-[#252525] transition duration-150 text-gray-300 border-b border-[#242424]";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold flex items-center gap-2">
+                        <span class="text-sm">📊</span> ${t.paire}
+                    </td>
+                    <td class="p-3 text-gray-400">${dateFormatee}</td>
+                    <td class="p-3">${typeOrdre}</td>
+                    <td class="p-3">${badgeCloture}</td>
+                    <!-- Colonne PnL avec structure Notion exact -->
+                    <td class="p-3 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <span class="${pnlColor}">${pnlFormat} $US</span>
+                            ${pnlRingSvg}
+                        </div>
+                    </td>
+                    <!-- Commission -->
+                    <td class="p-3 text-right text-gray-300">
+                        <div class="flex items-center justify-end gap-2">
+                            <span>${t.commission.toFixed(2).replace('.', ',')} $US</span>
+                            ${commissionRingSvg}
+                        </div>
+                    </td>
+                    <!-- Profil PnL -->
+                    <td class="p-3 text-right font-semibold text-gray-300">
+                        <div class="flex items-center justify-end gap-2">
+                            <span>${(t.pnl - t.commission).toFixed(2).replace('.', ',')} $US</span>
+                            ${profilRingSvg}
+                        </div>
+                    </td>
+                    <td class="p-3">${sessionBadge}</td>
+                    <td class="p-3">${setupBadges}</td>
+                    <td class="p-3 text-center text-gray-300 font-semibold">${riskText}</td>
+                    <td class="p-3">${stateBadge}</td>
+                    <td class="p-3 text-center">${rrMarkup}</td>
+                    <td class="p-3 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <button onclick="editerTrade('${t.id}')" class="text-blue-400 hover:text-white transition p-1 rounded hover:bg-[#333333]">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="supprimerTrade('${t.id}')" class="text-red-400 hover:text-white transition p-1 rounded hover:bg-[#333333]">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        // ---------------- REMPLIR LA VUE GALERIE DES TRADES ----------------
+        function remplirGalerie(trades) {
+            let container = document.getElementById("liste-trades-galerie");
+            container.innerHTML = "";
+
+            if (trades.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">Aucune capture d'écran disponible pour ce compte.</div>`;
+                return;
+            }
+
+            trades.forEach(t => {
+                let imgUrl = t.image ? t.image : "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=500&q=80";
+                
+                let card = document.createElement("div");
+                card.className = "bg-[#252525] border border-[#2F2F2F] rounded-xl overflow-hidden hover:border-zinc-500 transition-all duration-200 flex flex-col justify-between group";
+                
+                card.innerHTML = `
+                    <div class="relative h-36 w-full bg-cover bg-center overflow-hidden" style="background-image: url('${imgUrl}')">
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition duration-200"></div>
+                        <div class="absolute top-2 right-2 flex gap-1">
+                            <button onclick="editerTrade('${t.id}')" class="bg-black/80 p-1.5 rounded text-blue-400 hover:text-white hover:bg-black/90">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 flex flex-col gap-2.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-gray-400">${new Date(t.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+                            <span class="bg-amber-500/10 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/20">${t.paire}</span>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-[#1E2D2A] text-[#2ECC71] text-[9px] font-semibold px-2 py-0.5 rounded">${t.session}</span>
+                            <span class="bg-[#2D1B2D] text-[#D870D8] text-[9px] font-semibold px-2 py-0.5 rounded">${t.cloture}</span>
+                        </div>
+
+                        <div class="border-t border-[#343434] pt-2.5 flex justify-between items-center">
+                            <div>
+                                <span class="text-[10px] text-gray-400 block">P&L Brut</span>
+                                <span class="font-bold text-xs ${t.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2).replace('.', ',')} $US</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-gray-400 block">Risk %</span>
+                                <span class="font-bold text-xs text-white">${t.risk}%</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#1E1E1E] p-2 rounded text-[10px] text-gray-400 font-mono italic truncate">
+                            "${t.commentaires || 'Aucun commentaire.'}"
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ---------------- GESTION CHARGEMENT BANNIERE (COUVERTURE) ----------------
+        function ouvrirModalBanniere() {
+            document.getElementById("input-banner-url").value = customBanner.url;
+            document.getElementById("input-banner-text").value = customBanner.text;
+            document.getElementById("modal-banniere").classList.remove("hidden");
+        }
+        function fermerModalBanniere() {
+            document.getElementById("modal-banniere").classList.add("hidden");
+        }
+        function chargerBanniereLocale(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customBanner.url = e.target.result;
+                sauvegarderBanniere();
+                fermerModalBanniere();
+            };
+            reader.readAsDataURL(file);
+        }
+        function sauvegarderBanniere() {
+            let urlVal = document.getElementById("input-banner-url").value;
+            let textVal = document.getElementById("input-banner-text").value || "DO SOMETHING GREAT";
+            
+            if (urlVal) customBanner.url = urlVal;
+            customBanner.text = textVal;
+
+            appliquerBanniereStyle();
+            sauvegarderDonneesDansStockage();
+            fermerModalBanniere();
+            afficherToast("Couverture de la bannière mise à jour !");
+        }
+        function appliquerBanniereStyle() {
+            if (customBanner.url) {
+                document.getElementById("notion-banner").style.backgroundImage = `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('${customBanner.url}')`;
+            }
+            document.getElementById("banner-text").innerText = customBanner.text;
+        }
+
+        // ---------------- GESTION CHARGEMENT AVATAR ----------------
+        function declencherUploadAvatar() {
+            document.getElementById("input-avatar-file").click();
+        }
+        function chargerAvatarLocal(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customAvatar = e.target.result;
+                appliquerAvatarStyle();
+                sauvegarderDonneesDansStockage();
+                afficherToast("Icône du compte mise à jour !");
+            };
+            reader.readAsDataURL(file);
+        }
+        function appliquerAvatarStyle() {
+            if (customAvatar) {
+                document.getElementById("default-avatar-svg").classList.add("hidden");
+                let img = document.getElementById("custom-avatar-img");
+                img.src = customAvatar;
+                img.classList.remove("hidden");
+            }
+        }
+
+        // ---------------- GESTION OPTIONS DE COMPTE BROKER ----------------
+        function ouvrirModalBroker() {
+            let config = configComptes[compteActuel];
+            document.getElementById("modal-broker-current-compte").innerText = compteActuel === "REEL" ? "🔴 COMPTE REEL" : "🧪 TRADES DEMO";
+            document.getElementById("input-broker-name").value = config.broker;
+            document.getElementById("input-broker-capital").value = config.capitalInitial;
+            document.getElementById("input-broker-but").value = config.but;
+
+            document.getElementById("modal-broker").classList.remove("hidden");
+        }
+        function fermerModalBroker() {
+            document.getElementById("modal-broker").classList.add("hidden");
+        }
+        function sauvegarderBroker() {
+            let config = configComptes[compteActuel];
+            config.broker = document.getElementById("input-broker-name").value;
+            config.capitalInitial = parseFloat(document.getElementById("input-broker-capital").value) || 0;
+            config.but = parseFloat(document.getElementById("input-broker-but").value) || 0;
+
+            sauvegarderDonneesDansStockage();
+            fermerModalBroker();
+            calculerEtAfficherTout();
+            afficherToast("Paramètres du compte mis à jour !");
+        }
+
+        // ---------------- CONFIGURATION LISTES DE CHOIX GLOBALES (PAIRES, SETUPS, SESSIONS) ----------------
+        function ouvrirModalConfiguration() {
+            document.getElementById("modal-config-global").classList.remove("hidden");
+            remplirInterfaceGestionnaireOptions();
+        }
+        function fermerModalConfiguration() {
+            document.getElementById("modal-config-global").classList.add("hidden");
+            initialiserFormulaireOptions();
+        }
+        function remplirInterfaceGestionnaireOptions() {
+            document.getElementById("list-config-paires").innerHTML = pairesOptions.map(p => `
+                <span class="bg-[#2B2323] border border-[#503E3E] text-white px-2 py-1 rounded-md flex items-center gap-1">
+                    ${p} <button onclick="supprimerOptionGlobale('paires', '${p}')" class="text-red-400 hover:text-red-200 font-bold ml-1">×</button>
+                </span>
+            `).join('');
+
+            document.getElementById("list-config-setups").innerHTML = setupsOptions.map(s => `
+                <span class="bg-[#2D1B2D] border border-[#6D306D] text-white px-2 py-1 rounded-md flex items-center gap-1">
+                    ${s.replace(/\n/g, ' / ')} <button onclick="supprimerOptionGlobale('setups', '${s}')" class="text-red-400 hover:text-red-200 font-bold ml-1">×</button>
+                </span>
+            `).join('');
+
+            document.getElementById("list-config-sessions").innerHTML = sessionsOptions.map(s => `
+                <span class="bg-[#1E2D2A] border border-[#195437] text-white px-2 py-1 rounded-md flex items-center gap-1">
+                    ${s} <button onclick="supprimerOptionGlobale('sessions', '${s}')" class="text-red-400 hover:text-red-200 font-bold ml-1">×</button>
+                </span>
+            `).join('');
+        }
+
+        function ajouterOptionGlobale(type) {
+            if (type === 'paires') {
+                let val = document.getElementById("new-paire-input").value.trim().toUpperCase();
+                if (val && !pairesOptions.includes(val)) {
+                    pairesOptions.push(val);
+                    document.getElementById("new-paire-input").value = "";
+                }
+            } else if (type === 'setups') {
+                let val = document.getElementById("new-setup-input").value.trim().toUpperCase();
+                if (val && !setupsOptions.includes(val)) {
+                    setupsOptions.push(val);
+                    document.getElementById("new-setup-input").value = "";
+                }
+            } else if (type === 'sessions') {
+                let val = document.getElementById("new-session-input").value.trim().toUpperCase();
+                if (val && !sessionsOptions.includes(val)) {
+                    sessionsOptions.push(val);
+                    document.getElementById("new-session-input").value = "";
+                }
+            }
+            sauvegarderDonneesDansStockage();
+            remplirInterfaceGestionnaireOptions();
+            afficherToast("Option ajoutée !");
+        }
+
+        function supprimerOptionGlobale(type, valeur) {
+            if (type === 'paires') {
+                pairesOptions = pairesOptions.filter(x => x !== valeur);
+            } else if (type === 'setups') {
+                setupsOptions = setupsOptions.filter(x => x !== valeur);
+            } else if (type === 'sessions') {
+                sessionsOptions = sessionsOptions.filter(x => x !== valeur);
+            }
+            sauvegarderDonneesDansStockage();
+            remplirInterfaceGestionnaireOptions();
+            afficherToast("Option supprimée !");
+        }
+
+        // ---------------- GESTION D'IMPORTATION IMAGE POUR UN TRADE ----------------
+        function chargerImageTradeFichier(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tradeImageChargeeBase64 = e.target.result;
+                afficherPrevisualisationImageTrade(tradeImageChargeeBase64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function afficherPrevisualisationImageTrade(src) {
+            document.getElementById("preview-trade-img-bg").style.backgroundImage = `url('${src}')`;
+            document.getElementById("preview-trade-img-container").classList.remove("hidden");
+            document.getElementById("trade-img-url").value = "";
+        }
+
+        function retirerImageTrade() {
+            tradeImageChargeeBase64 = "";
+            document.getElementById("preview-trade-img-container").classList.add("hidden");
+            document.getElementById("trade-file-upload").value = "";
+        }
+
+        // ---------------- AJOUT / EDITION DE TRADE (MODAL) ----------------
+        function ouvrirModalAjout() {
+            document.getElementById("modal-trade").classList.remove("hidden");
+            document.getElementById("modal-titre").innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-blue-500"></i> Ajouter un Nouveau Trade`;
+            document.getElementById("form-trade").reset();
+            document.getElementById("trade-id").value = "";
+            document.getElementById("trade-etat").value = "Terminé";
+            retirerImageTrade();
+            
+            let dateLoc = new Date();
+            let offset = dateLoc.getTimezoneOffset() * 60000;
+            let dateAjustee = new Date(dateLoc.getTime() - offset);
+            document.getElementById("trade-date").value = dateAjustee.toISOString().substring(0, 16);
+            
+            lucide.createIcons();
+        }
+
+        function fermerModal() {
+            document.getElementById("modal-trade").classList.add("hidden");
+            retirerImageTrade();
+        }
+
+        function editerTrade(id) {
+            let t = tradesData.find(trade => trade.id === id);
+            if (!t) return;
+
+            document.getElementById("modal-trade").classList.remove("hidden");
+            document.getElementById("modal-titre").innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-amber-500"></i> Modifier le Trade #${t.id}`;
+            
+            document.getElementById("trade-id").value = t.id;
+            document.getElementById("trade-paire").value = t.paire;
+            document.getElementById("trade-date").value = t.date;
+            document.getElementById("trade-ordre").value = t.ordre;
+            document.getElementById("trade-cloture").value = t.cloture;
+            document.getElementById("trade-pnl").value = t.pnl;
+            document.getElementById("trade-commission").value = t.commission;
+            document.getElementById("trade-session").value = t.session;
+            document.getElementById("trade-setups").value = t.setups;
+            document.getElementById("trade-risk").value = t.risk;
+            document.getElementById("trade-rr").value = t.rr;
+            document.getElementById("trade-etat").value = t.etat || "Terminé";
+            document.getElementById("trade-commentaires").value = t.commentaires || "";
+
+            if (t.image) {
+                tradeImageChargeeBase64 = t.image;
+                afficherPrevisualisationImageTrade(t.image);
+                if (!t.image.startsWith("data:")) {
+                    document.getElementById("trade-img-url").value = t.image;
+                }
+            } else {
+                retirerImageTrade();
+            }
+
+            lucide.createIcons();
+        }
+
+        function soumettreTrade(event) {
+            event.preventDefault();
+
+            let id = document.getElementById("trade-id").value;
+            let paire = document.getElementById("trade-paire").value;
+            let date = document.getElementById("trade-date").value;
+            let ordre = document.getElementById("trade-ordre").value;
+            let cloture = document.getElementById("trade-cloture").value;
+            let pnl = parseFloat(document.getElementById("trade-pnl").value);
+            let commission = parseFloat(document.getElementById("trade-commission").value) || 0;
+            let session = document.getElementById("trade-session").value;
+            let setups = document.getElementById("trade-setups").value;
+            let risk = parseFloat(document.getElementById("trade-risk").value) || 0;
+            let rr = parseFloat(document.getElementById("trade-rr").value) || 0;
+            let etat = document.getElementById("trade-etat").value;
+            let commentaires = document.getElementById("trade-commentaires").value;
+
+            let imageFinal = tradeImageChargeeBase64;
+            let urlSaisie = document.getElementById("trade-img-url").value.trim();
+            if (urlSaisie) {
+                imageFinal = urlSaisie;
+            }
+
+            if (id) {
+                // Modification
+                let index = tradesData.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    tradesData[index] = {
+                        ...tradesData[index],
+                        paire, date, ordre, cloture, pnl, commission, session, setups, risk, rr, etat, image: imageFinal, commentaires
+                    };
+                    afficherToast("Le trade a été mis à jour !");
+                }
+            } else {
+                // Ajout
+                let nouveauTrade = {
+                    id: Date.now().toString(),
+                    compte: compteActuel,
+                    paire, date, ordre, cloture, pnl, commission, session, setups, risk, etat, rr, image: imageFinal, commentaires
+                };
+                tradesData.push(nouveauTrade);
+                afficherToast("Nouveau trade ajouté avec succès !");
+            }
+
+            sauvegarderDonneesDansStockage();
+            fermerModal();
+            calculerEtAfficherTout();
+        }
+
+        function supprimerTrade(id) {
+            if (confirm("Êtes-vous sûr de vouloir supprimer ce trade ? Cette action est irréversible.")) {
+                tradesData = tradesData.filter(t => t.id !== id);
+                sauvegarderDonneesDansStockage();
+                calculerEtAfficherTout();
+                afficherToast("Trade supprimé !");
+            }
+        }
+
+        // ---------------- CONSTRUIRE LE CALENDRIER DYNAMIQUE ----------------
+        function construireCalendrier() {
+            let grille = document.getElementById("grille-calendrier");
+            grille.innerHTML = "";
+
+            let annee = dateCalendrierActuelle.getFullYear();
+            let mois = dateCalendrierActuelle.getMonth();
+
+            const moisNoms = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+            document.getElementById("calendrier-mois-annee").innerText = `${moisNoms[mois]} ${annee}`;
+
+            let premierJourMois = new Date(annee, mois, 1);
+            let jourSemaineDepart = premierJourMois.getDay(); 
+            let indexDepart = jourSemaineDepart === 0 ? 6 : jourSemaineDepart - 1;
+
+            let totalJoursMois = new Date(annee, mois + 1, 0).getDate();
+            let totalJoursMoisPrecedent = new Date(annee, mois, 0).getDate();
+
+            for (let i = indexDepart - 1; i >= 0; i--) {
+                let jourNumero = totalJoursMoisPrecedent - i;
+                creerCelluleCalendrier(jourNumero, false, null);
+            }
+
+            for (let jour = 1; jour <= totalJoursMois; jour++) {
+                let tradesDuJour = tradesData.filter(t => {
+                    let d = new Date(t.date);
+                    return d.getFullYear() === annee && d.getMonth() === mois && d.getDate() === jour && t.compte === compteActuel;
+                });
+
+                creerCelluleCalendrier(jour, true, tradesDuJour);
+            }
+
+            let cellulesRestantes = 42 - (indexDepart + totalJoursMois);
+            for (let jour = 1; jour <= cellulesRestantes; jour++) {
+                creerCelluleCalendrier(jour, false, null);
+            }
+        }
+
+        function creerCelluleCalendrier(numero, estMoisActuel, trades) {
+            let grille = document.getElementById("grille-calendrier");
+            let cell = document.createElement("div");
+            
+            if (estMoisActuel) {
+                cell.className = "bg-[#202020] min-h-[90px] p-2 border-b border-r border-[#2C2C2C] flex flex-col justify-between";
+            } else {
+                cell.className = "bg-[#181818] min-h-[90px] p-2 border-b border-r border-[#2C2C2C] opacity-30 select-none flex flex-col justify-between";
+            }
+
+            let head = document.createElement("div");
+            head.className = "text-right text-xs font-semibold text-gray-400 mb-1";
+            head.innerText = numero;
+            cell.appendChild(head);
+
+            let listCont = document.createElement("div");
+            listCont.className = "flex flex-col gap-1 overflow-y-auto max-h-[70px]";
+
+            if (trades && trades.length > 0) {
+                trades.forEach(t => {
+                    let pnlColor = t.pnl >= 0 ? "text-emerald-400" : "text-red-400";
+                    let badge = document.createElement("div");
+                    badge.className = "bg-[#2B2323] p-1.5 rounded border border-[#443030] text-[10px] cursor-pointer hover:bg-[#342727] transition-all flex flex-col gap-0.5";
+                    badge.setAttribute("onclick", `editerTrade('${t.id}')`);
+                    badge.innerHTML = `
+                        <div class="flex justify-between items-center font-bold">
+                            <span class="text-white">📊 ${t.paire}</span>
+                            <span class="text-gray-400 font-normal text-[8px]">${new Date(t.date).toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}</span>
+                        </div>
+                        <div class="flex justify-between items-center font-mono font-bold ${pnlColor}">
+                            <span>${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2).replace('.', ',')} $US</span>
+                            <span class="bg-[#2D1B2D] text-[#D870D8] text-[8px] font-semibold px-1 rounded">${t.cloture}</span>
+                        </div>
+                    `;
+                    listCont.appendChild(badge);
+                });
+            }
+            cell.appendChild(listCont);
+            grille.appendChild(cell);
+        }
+
+        function changerMois(direction) {
+            dateCalendrierActuelle.setMonth(dateCalendrierActuelle.getMonth() + direction);
+            construireCalendrier();
+        }
+
+        function allerAujourdhui() {
+            dateCalendrierActuelle = new Date(2026, 3, 1); 
+            construireCalendrier();
+        }
+
+        // ---------------- FILTRE RECHERCHE TABLEAU ----------------
+        function filtrerTrades() {
+            let valeur = document.getElementById("recherche-trade").value.toLowerCase();
+            let tradesFiltres = tradesData.filter(t => t.compte === compteActuel && (
+                t.paire.toLowerCase().includes(valeur) ||
+                t.setups.toLowerCase().includes(valeur) ||
+                t.session.toLowerCase().includes(valeur) ||
+                t.cloture.toLowerCase().includes(valeur)
+            ));
+            remplirTableau(tradesFiltres);
+        }
+
+        // ---------------- SYSTEME DE TOAST ----------------
+        function afficherToast(message) {
+            let toast = document.getElementById("toast");
+            document.getElementById("toast-message").innerText = message;
+            toast.className = "fixed bottom-5 right-5 bg-zinc-800 border border-emerald-500/50 text-white text-xs px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2 transform translate-y-0 opacity-100 transition-all duration-300 z-50";
+            
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 bg-zinc-800 border border-emerald-500/50 text-white text-xs px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50";
+            }, 3000);
+        }
+
+        // ================= GRAPH PERFORMANCE (CHART.JS) =================
+        let myChartEvolution = null;
+        let myChartSetups = null;
+
+        function initialiserGraphiques() {
+            const ctxEvol = document.getElementById('chartEvolution').getContext('2d');
+            myChartEvolution = new Chart(ctxEvol, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Évolution Solde Portefeuille ($)',
+                        data: [],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: '#2B2B2B' }, ticks: { color: '#888' } },
+                        x: { grid: { display: false }, ticks: { color: '#888' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#E3E3E3' } }
+                    }
+                }
+            });
+
+            const ctxSetups = document.getElementById('chartSetups').getContext('2d');
+            myChartSetups = new Chart(ctxSetups, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'PnL par Setup',
+                        data: [],
+                        backgroundColor: '#8B5CF6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: '#2B2B2B' }, ticks: { color: '#888' } },
+                        x: { grid: { display: false }, ticks: { color: '#888' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#E3E3E3' } }
+                    }
+                }
+            });
+        }
+
+        function rechargerGraphiques() {
+            if (!myChartEvolution || !myChartSetups) return;
+
+            let tradesFiltres = tradesData.filter(t => t.compte === compteActuel);
+            let config = configComptes[compteActuel];
+
+            let tradesChronologiques = [...tradesFiltres].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            let labelsEvol = ["Capital Initial"];
+            let dataEvol = [config.capitalInitial];
+            let soldeCourant = config.capitalInitial;
+
+            tradesChronologiques.forEach(t => {
+                soldeCourant += (t.pnl - t.commission);
+                labelsEvol.push(new Date(t.date).toLocaleDateString('fr-FR', {day: '2-digit', month: 'short'}));
+                dataEvol.push(soldeCourant);
+            });
+
+            myChartEvolution.data.labels = labelsEvol;
+            myChartEvolution.data.datasets[0].data = dataEvol;
+            myChartEvolution.data.datasets[0].label = `Évolution Solde Portefeuille (${compteActuel})`;
+            myChartEvolution.update();
+
+            let setupsPerformance = {};
+            tradesFiltres.forEach(t => {
+                let s = t.setups.replace(/\n/g, ' & ') || "AUTRE";
+                if (!setupsPerformance[s]) setupsPerformance[s] = 0;
+                setupsPerformance[s] += (t.pnl - t.commission);
+            });
+
+            myChartSetups.data.labels = Object.keys(setupsPerformance);
+            myChartSetups.data.datasets[0].data = Object.values(setupsPerformance);
+            myChartSetups.update();
+        }
+    </script>
+</body>
+</html>
